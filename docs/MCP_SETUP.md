@@ -158,13 +158,85 @@ Example for adding a new server:
 }
 ```
 
+## Tips and Notes
+
+### Disabling Unused MCP Servers
+
+While MCP servers provide powerful capabilities, they can consume context window (conversation capacity) in Claude Code. It's recommended to disable MCP servers you're not actively using.
+
+**Why disable?**
+- Preserves context for actual conversations
+- Reduces startup time
+- Improves performance
+
+**Quick Toggle via @-mention:**
+
+In Claude Code, type `@` to see all configured MCP servers:
+
+```
+@
+✓ [mcp] serena         enabled (⏎ to toggle)
+✓ [mcp] playwright     enabled (⏎ to toggle)
+```
+
+Press Enter to toggle a server, or use arrow keys to select a different server:
+
+```
+✓ [mcp] serena         enabled (⏎ to toggle)
+○ [mcp] playwright     disabled (⏎ to toggle)
+```
+
+**Verify Status:**
+
+```bash
+claude mcp
+```
+
+Output shows enabled/disabled status:
+
+```
+│ Manage MCP servers
+│ ❯ 1. serena             ✔ connected · Enter to view details
+│   2. playwright         ◯ disabled · Enter to view details
+```
+
+### Installing Serena
+
+**Prerequisites:**
+
+Install the `uv` package manager first.
+
+On macOS:
+```bash
+brew install uv
+```
+
+On Windows:
+```bash
+pip install uv
+```
+
+**Install Serena:**
+
+From within your project directory, run:
+
+```bash
+claude mcp add serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server --context ide-assistant --project $(pwd)
+```
+
+On Windows PowerShell, replace `$(pwd)` with the full project path:
+```powershell
+claude mcp add serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server --context ide-assistant --project "C:\path\to\project"
+```
+
 ## Best Practices
 
 1. **Path Arguments**: Always provide absolute paths for `--project` and similar arguments
 2. **Version Management**: Use `@latest` or specific versions in package references
 3. **Environment Variables**: Pass sensitive data via `env` object, not in command arguments
-4. **Testing**: After configuration changes, run `claude mcp list` to verify
-5. **Documentation**: Update team documentation when adding new MCP servers
+4. **Context Management**: Disable unused MCP servers to preserve conversation context
+5. **Testing**: After configuration changes, run `claude mcp list` to verify
+6. **Documentation**: Update team documentation when adding new MCP servers
 
 ## References
 
