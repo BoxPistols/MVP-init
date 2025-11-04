@@ -271,8 +271,75 @@ claude mcp add serena -- uvx --from git+https://github.com/oraios/serena serena 
 5. **テスト**: 設定変更後、`claude mcp list` を実行して検証してください
 6. **ドキュメント**: 新しい MCP サーバーを追加する際はチームドキュメントを更新してください
 
+## 専門用語集
+
+### MCP 関連
+
+**Model Context Protocol (MCP)**
+Claude が外部ツールやサービスと通信するための標準化されたプロトコル。ツールの統合を簡潔に行える。
+
+**MCP サーバー**
+MCP プロトコルを実装して Claude にツールを提供するプログラム。stdio または HTTP (SSE) で通信。
+
+**stdio (Standard Input/Output)**
+プロセス間の直接通信方式。コマンドライン引数で起動し、入出力ストリーム経由で MCP サーバーと通信。
+
+**SSE (Server-Sent Events)**
+HTTP ベースの単方向通信。サーバーからクライアントへリアルタイムデータを送信。
+
+### コード分析関連
+
+**シンボル (Symbol)**
+プログラムコード内で名前を持つ識別可能な要素。関数、クラス、変数、メソッド、インターフェースなどを指す。
+
+例：
+- 関数シンボル: `calculateTotal`
+- クラスシンボル: `UserService`
+- 変数シンボル: `MAX_RETRIES`
+
+**セマンティック分析**
+コードの構文だけでなく、意味を理解して分析すること。単なるテキスト検索ではなく、プログラムロジックの構造を把握する。
+
+**言語サーバー (LSP - Language Server Protocol)**
+IDE やエディタに高度なコード分析機能を提供する標準化されたプロトコル。シンボル検索、補完、リファクタリングなどが可能。
+
+**シンボル検索 vs テキスト検索**
+
+| 方法 | 対象 | 精度 | 例 |
+|-----|-----|------|-----|
+| grep (テキスト検索) | 文字列パターン | 低 | "total" → "total", "totality", "portal" など |
+| find_symbol (シンボル検索) | 定義されたシンボル | 高 | "calculateTotal" → 関数定義のみ |
+
+### Serena 関連
+
+**Serena**
+IDE 対応の MCP サーバー。言語サーバーを活用してコードベース内のシンボルを効率的に検索・操作。
+
+**find_symbol**
+Serena のツール。プロジェクト内で関数、クラス、変数などのシンボルを名前から検索。
+
+**find_referencing_symbols**
+Serena のツール。指定されたシンボルを参照（使用）しているコード箇所をすべて検出。
+
+**insert_after_symbol**
+Serena のツール。シンボルの位置を基準にコードを挿入。正確な位置指定が可能。
+
+### Claude Code 関連
+
+**コンテキストウィンドウ**
+Claude Code で 1 回の会話に使用できるトークン容量。MCP サーバーが接続されていると、その定義情報などでコンテキストを消費する。
+
+**トグル**
+ON/OFF の状態を切り替えること。`@` メンション時に Enter キーを押すと MCP サーバーのトグルができる。
+
+**スラッシュコマンド**
+`/` で始まる Claude Code の特別なコマンド。ユーザーが明示的に実行する（例：`/mcp list`）。
+
+Serena は MCP ツール (find_symbol など) を提供するが、スラッシュコマンドは提供しない。
+
 ## 参考資料
 
 - Claude Code ドキュメント: <https://docs.claude.com>
 - MCP 仕様: <https://modelcontextprotocol.io>
 - Serena リポジトリ: <https://github.com/oraios/serena>
+- Language Server Protocol: <https://microsoft.github.io/language-server-protocol/>
