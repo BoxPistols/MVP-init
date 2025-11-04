@@ -1,53 +1,58 @@
-# MCP and Serena Setup Guide
+# MCP と Serena セットアップガイド
 
-## Overview
+## 概要
 
-This guide explains the Model Context Protocol (MCP) integration and Serena MCP server configuration in this project.
+このガイドでは、このプロジェクトにおけるModel Context Protocol (MCP) の統合と Serena MCP サーバーの設定について説明します。
 
 ## Model Context Protocol (MCP)
 
-MCP is a standardized protocol that allows Claude to interact with external tools and services through a structured interface. It enables:
+MCP は、Claude が外部ツールやサービスと構造化されたインターフェースを通じて対話できる標準化されたプロトコルです。これにより以下のことが可能になります：
 
-- Integration of specialized tools and services
-- Standardized communication between Claude and external systems
-- Version control of tool configurations
-- Easy switching between different MCP servers
+- 専門ツールやサービスの統合
+- Claude と外部システム間の標準化された通信
+- ツール設定のバージョン管理
+- 異なる MCP サーバー間の簡単な切り替え
 
-### Key Concepts
+### 主要な概念
 
-**MCP Server**: An executable that implements the MCP protocol and provides tools to Claude.
+**MCP サーバー**: MCP プロトコルを実装し、Claude にツールを提供する実行可能ファイル。
 
-**MCP Configuration**: Defined in `.claude.json` (user-scoped) or `.mcp.json` (project-scoped), specifying how MCP servers connect to Claude Code.
+**MCP 設定**: `.claude.json` (ユーザー範囲) または `.mcp.json` (プロジェクト範囲) で定義され、MCP サーバーが Claude Code にどのように接続するかを指定します。
 
-**Tool Transport**: How Claude communicates with the MCP server:
-- `stdio`: Direct process communication (standard input/output)
-- `sse`: Server-Sent Events over HTTP
+**ツールトランスポート**: Claude が MCP サーバーと通信する方法：
 
-## Serena MCP Server
+- `stdio`: 直接プロセス通信 (標準入力/出力)
+- `sse`: HTTP 経由の Server-Sent Events
 
-Serena is an IDE-aware MCP server that provides context-aware code assistance and analysis capabilities.
+## Serena MCP サーバー
 
-### What Serena Does
+Serena は、IDE 対応の MCP サーバーで、コンテキスト対応のコード支援と分析機能を提供します。
 
-- Analyzes codebase structure
-- Provides intelligent code suggestions
-- Maintains project context across sessions
-- Offers IDE-like features through Claude
+### Serena の機能
 
-### Configuration Locations
+- コードベース構造のセマンティック分析
+- インテリジェントなコード提案の提供
+- セッション間でのプロジェクトコンテキストの維持
+- Claude を通じた IDE ライクな機能の提供
 
-**User-Level** (`~/.claude.json`):
-- Available across all projects
-- Contains global MCP server definitions
+Serena は MCP ツール (`find_symbol`、`find_referencing_symbols`、`insert_after_symbol` など) を提供します。Claude がこれらを自動的に適切に使用するため、ユーザーが明示的にスラッシュコマンドを実行する必要はありません。
 
-**Project-Level** (`.mcp.json`):
-- Committed to version control
-- Shared across team members
-- Project-specific MCP servers
+### 設定場所
 
-## Current Setup
+**ユーザーレベル** (`~/.claude.json`)：
 
-This project uses Serena configured in `~/.claude.json` under the `/Users/ai/dev/MCP/mcp-app` scope:
+- すべてのプロジェクトで利用可能
+- グローバルな MCP サーバー定義を含む
+
+**プロジェクトレベル** (`.mcp.json`)：
+
+- バージョン管理にコミットされる
+- チームメンバー間で共有される
+- プロジェクト固有の MCP サーバー
+
+## 現在の設定
+
+このプロジェクトでは、`/Users/ai/dev/MCP/mcp-app` 範囲の `~/.claude.json` で Serena が設定されています：
 
 ```json
 "mcpServers": {
@@ -69,81 +74,83 @@ This project uses Serena configured in `~/.claude.json` under the `/Users/ai/dev
 }
 ```
 
-### Configuration Breakdown
+### 設定の詳細
 
-| Field | Purpose |
+| フィールド | 目的 |
 |-------|---------|
-| `type: "stdio"` | Direct process communication |
-| `command: "uvx"` | Python package runner |
-| `--from git+https://...` | Source repository for Serena |
-| `--context ide-assistant` | Operation mode for IDE context |
-| `--project <path>` | **Required** - Project directory path |
+| `type: "stdio"` | 直接プロセス通信 |
+| `command: "uvx"` | Python パッケージランナー |
+| `--from git+https://...` | Serena のソースリポジトリ |
+| `--context ide-assistant` | IDE コンテキスト用の動作モード |
+| `--project <path>` | **必須** - プロジェクトディレクトリのパス |
 
-## Troubleshooting
+## トラブルシューティング
 
-### Error: "Option '--project' requires an argument"
+### エラー: "Option '--project' requires an argument"
 
-**Cause**: The `--project` argument was incomplete in the MCP configuration.
+**原因**: MCP 設定で `--project` 引数が不完全でした。
 
-**Solution**: Ensure the `--project` argument is followed by a valid project path in `.claude.json`:
+**解決策**: `.claude.json` で `--project` 引数の後に有効なプロジェクトパスが続くことを確認してください：
 
 ```json
 "--context",
 "ide-assistant",
 "--project",
-"/Users/ai/dev/MCP/mcp-app"  // <- Path must be present
+"/Users/ai/dev/MCP/mcp-app"  // <- パスが存在する必要があります
 ```
 
-### Checking MCP Server Status
+### MCP サーバーステータスの確認
 
-Run the following to verify all MCP servers:
+すべての MCP サーバーを確認するには以下を実行してください：
 
 ```bash
 claude mcp list
 ```
 
-Expected output shows server name and connection status:
-- ✔ connected: Server is active
-- ✘ failed: Server failed to initialize
+期待される出力にはサーバー名と接続ステータスが表示されます：
 
-### Viewing Debug Logs
+- ✔ connected: サーバーがアクティブ
+- ✘ failed: サーバーの初期化に失敗
 
-MCP server logs are stored in the cache directory:
+### デバッグログの表示
+
+MCP サーバーログはキャッシュディレクトリに保存されます：
 
 ```bash
 ls -la ~/Library/Caches/claude-cli-nodejs/-Users-ai-dev-MCP-mcp-app/mcp-logs-serena/
 ```
 
-The most recent log file contains startup and error messages.
+最新のログファイルには起動メッセージとエラーメッセージが含まれます。
 
-### Common Issues
+### 一般的な問題
 
-| Issue | Check |
+| 問題 | 確認事項 |
 |-------|-------|
-| Server fails to start | Verify Python and uvx are installed: `which uvx` |
-| Connection times out | Check network connectivity and firewall settings |
-| Project path error | Confirm the path in `--project` argument matches actual directory |
-| Permission denied | Verify project directory permissions: `ls -ld /path/to/project` |
+| サーバーの起動失敗 | Python と uvx がインストールされていることを確認: `which uvx` |
+| 接続タイムアウト | ネットワーク接続とファイアウォール設定を確認 |
+| プロジェクトパスエラー | `--project` 引数のパスが実際のディレクトリと一致することを確認 |
+| 権限拒否 | プロジェクトディレクトリの権限を確認: `ls -ld /path/to/project` |
 
-## Adding or Modifying MCP Servers
+## MCP サーバーの追加または変更
 
-### Using the CLI
+### CLI の使用
 
 ```bash
 claude mcp add
 ```
 
-Interactive wizard guides you through:
-1. Server name selection
-2. Connection type (stdio/sse)
-3. Command and arguments configuration
-4. Scope selection (user/local/project)
+インタラクティブウィザードが以下の手順をガイドします：
 
-### Manual Configuration in .claude.json
+1. サーバー名の選択
+2. 接続タイプの選択 (stdio/sse)
+3. コマンドと引数の設定
+4. 範囲の選択 (user/local/project)
 
-Edit `~/.claude.json` in the appropriate project scope section under `mcpServers`.
+### .claude.json での手動設定
 
-Example for adding a new server:
+適切なプロジェクト範囲セクションの `mcpServers` で `~/.claude.json` を編集します。
+
+新しいサーバーを追加する例：
 
 ```json
 "/Users/ai/dev/MCP/mcp-app": {
@@ -158,20 +165,21 @@ Example for adding a new server:
 }
 ```
 
-## Tips and Notes
+## ヒントと注意事項
 
-### Disabling Unused MCP Servers
+### 未使用 MCP サーバーの無効化
 
-While MCP servers provide powerful capabilities, they can consume context window (conversation capacity) in Claude Code. It's recommended to disable MCP servers you're not actively using.
+MCP サーバーは強力な機能を提供しますが、Claude Code のコンテキストウィンドウ (会話容量) を消費する可能性があります。アクティブに使用していない MCP サーバーは無効化することを推奨します。
 
-**Why disable?**
-- Preserves context for actual conversations
-- Reduces startup time
-- Improves performance
+**無効化する理由？**
 
-**Quick Toggle via @-mention:**
+- 実際の会話のためのコンテキストを保存
+- 起動時間を短縮
+- パフォーマンスを向上
 
-In Claude Code, type `@` to see all configured MCP servers:
+**@-メンションによるクイックトグル：**
+
+Claude Code で `@` と入力すると、設定されたすべての MCP サーバーが表示されます：
 
 ```
 @
@@ -179,20 +187,20 @@ In Claude Code, type `@` to see all configured MCP servers:
 ✓ [mcp] playwright     enabled (⏎ to toggle)
 ```
 
-Press Enter to toggle a server, or use arrow keys to select a different server:
+Enter キーを押してサーバーをトグルするか、矢印キーで別のサーバーを選択します：
 
 ```
 ✓ [mcp] serena         enabled (⏎ to toggle)
 ○ [mcp] playwright     disabled (⏎ to toggle)
 ```
 
-**Verify Status:**
+**ステータスの確認：**
 
 ```bash
 claude mcp
 ```
 
-Output shows enabled/disabled status:
+出力には有効/無効ステータスが表示されます：
 
 ```
 │ Manage MCP servers
@@ -200,46 +208,61 @@ Output shows enabled/disabled status:
 │   2. playwright         ◯ disabled · Enter to view details
 ```
 
-### Installing Serena
+### Serena の使用方法
 
-**Prerequisites:**
+Serena は Claude Code v1.0.52 以降で自動的に統合されます。特にスラッシュコマンド（例：`/mcp__serena__initial_instructions`）は存在しません。
 
-Install the `uv` package manager first.
+**動作方法：**
 
-On macOS:
+1. Claude Code を起動
+2. 自然言語でコード作業を依頼（例："このファイルで foo シンボルへのすべての参照を見つけて"）
+3. Claude が必要に応じて自動的に Serena ツールを使用
+
+Claude がセマンティックなコード検索や編集を必要とする場合、内部で Serena のツールを活用します。
+
+### Serena のインストール
+
+**前提条件：**
+
+まず `uv` パッケージマネージャーをインストールしてください。
+
+macOS の場合：
+
 ```bash
 brew install uv
 ```
 
-On Windows:
+Windows の場合：
+
 ```bash
 pip install uv
 ```
 
-**Install Serena:**
+**Serena のインストール：**
 
-From within your project directory, run:
+プロジェクトディレクトリ内で以下を実行してください：
 
 ```bash
 claude mcp add serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server --context ide-assistant --project $(pwd)
 ```
 
-On Windows PowerShell, replace `$(pwd)` with the full project path:
+Windows PowerShell の場合、`$(pwd)` をフルプロジェクトパスに置き換えてください：
+
 ```powershell
 claude mcp add serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server --context ide-assistant --project "C:\path\to\project"
 ```
 
-## Best Practices
+## ベストプラクティス
 
-1. **Path Arguments**: Always provide absolute paths for `--project` and similar arguments
-2. **Version Management**: Use `@latest` or specific versions in package references
-3. **Environment Variables**: Pass sensitive data via `env` object, not in command arguments
-4. **Context Management**: Disable unused MCP servers to preserve conversation context
-5. **Testing**: After configuration changes, run `claude mcp list` to verify
-6. **Documentation**: Update team documentation when adding new MCP servers
+1. **パス引数**: `--project` などの引数には常に絶対パスを提供してください
+2. **バージョン管理**: パッケージ参照では `@latest` または特定のバージョンを使用してください
+3. **環境変数**: 機密データはコマンド引数ではなく `env` オブジェクト経由で渡してください
+4. **コンテキスト管理**: 会話コンテキストを保存するため、使用していない MCP サーバーを無効化してください
+5. **テスト**: 設定変更後、`claude mcp list` を実行して検証してください
+6. **ドキュメント**: 新しい MCP サーバーを追加する際はチームドキュメントを更新してください
 
-## References
+## 参考資料
 
-- Claude Code Documentation: https://docs.claude.com
-- MCP Specification: https://modelcontextprotocol.io
-- Serena Repository: https://github.com/oraios/serena
+- Claude Code ドキュメント: <https://docs.claude.com>
+- MCP 仕様: <https://modelcontextprotocol.io>
+- Serena リポジトリ: <https://github.com/oraios/serena>
